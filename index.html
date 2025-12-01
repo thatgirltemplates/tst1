@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Premium Journaling Widget</title>
+
+<style>
+:root {
+  --card-width: 100%;
+  --bg-gradient: linear-gradient(180deg, #F5EDE9, #F2E8E3);
+  --surface: #FBF8F6;
+  --text: #3A302C;
+  --accent: #B99372;
+  --accent-soft: #D7C1B3;
+  --border: #E6D7D0;
+  --chip-bg: #F5EDE9;
+}
+
+body {
+  margin: 0;
+  background: transparent;
+  font-family: "Inter", sans-serif;
+  color: var(--text);
+  display: flex;
+  justify-content: center;
+  padding: 20px;
+}
+
+/* CARD */
+.card {
+  width: var(--card-width);
+  max-width: 1150px;
+  min-height: 430px; /* restored perfect height */
+  background: var(--bg-gradient);
+  border-radius: 6px;
+  padding: 26px 32px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+}
+
+/* HEADER */
+.label {
+  font-size: 11px;
+  letter-spacing: 2px;
+  font-weight: 600;
+  opacity: 0.65;
+}
+
+.header-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 4px;
+}
+
+.title {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+/* Divider line */
+.divider {
+  width: 100%;
+  height: 1px;
+  background: rgba(0,0,0,0.10);
+  margin: 10px 0 14px 0;
+}
+
+/* CHIP */
+.chip {
+  background: var(--chip-bg);
+  padding: 7px 14px;
+  border-radius: 6px;
+  font-size: 12px;
+  cursor: pointer;
+  border: 1px solid #e3d8d2;
+  transition: 0.2s;
+}
+.chip:hover { opacity: 0.75; }
+
+/* PROMPT */
+.prompt-box {
+  background: var(--surface);
+  padding: 14px 18px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+}
+
+.prompt-text {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+/* Fade animation */
+.fade-out { opacity: 0; transition: opacity 0.25s ease; }
+.fade-in { opacity: 1; transition: opacity 0.25s ease; }
+
+/* TODAY I FEEL LABEL */
+.feel-label {
+  font-size: 12px;
+  opacity: 0.7;
+  margin-top: 12px;
+}
+
+/* TEXTAREA */
+textarea {
+  width: 100%;
+  height: 110px;
+  margin-top: 10px;
+  padding: 14px 16px;
+  font-size: 15px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: #FBF8F6;
+  resize: none;
+  box-shadow: inset 0 1px 4px rgba(0,0,0,0.06);
+  box-sizing: border-box;
+}
+
+/* MOODS */
+.mood-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+
+.mood {
+  background: var(--chip-bg);
+  padding: 6px 14px;
+  border-radius: 6px;
+  font-size: 12px;
+  cursor: pointer;
+  border: 1px solid #e6dad3;
+  transition: 0.2s;
+}
+
+.mood:hover { opacity: 0.7; }
+
+.mood.active {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+/* BUTTONS */
+.btn-row {
+  display: flex;
+  gap: 12px;
+  margin-top: 12px;
+  min-height: 48px; /* restores original spacing */
+}
+
+.btn {
+  flex: 1;
+  background: var(--accent);
+  color: #fff;
+  padding: 12px 0; /* matches previous visual weight */
+  border-radius: 6px;
+  font-size: 14px;
+  text-align: center;
+  cursor: pointer;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.08);
+  transition: 0.2s;
+}
+
+.btn:hover { opacity: 0.88; }
+
+.btn.secondary {
+  background: var(--accent-soft);
+}
+
+/* ARCHIVES */
+.archive-container {
+  margin-top: 16px;
+}
+
+.archive-title {
+  font-size: 14px;
+  font-weight: 600;
+  opacity: 0.7;
+  cursor: pointer;
+}
+
+.archive-list {
+  display: none;
+  margin-top: 10px;
+  max-height: 160px;
+  overflow-y: auto;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+/* FOOTER */
+.footer-note {
+  font-size: 12px;
+  opacity: 0.7;
+  margin-top: 10px;
+}
+
+.footer-quote {
+  font-size: 13px;
+  opacity: 0.8;
+  margin-top: 4px;
+  font-style: italic;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+
+  <div>
+    <div class="label">WELLNESS</div>
+
+    <div class="header-top">
+      <div class="title">Today’s Journaling</div>
+      <div class="chip" onclick="shufflePrompt()">Shuffle prompt</div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="prompt-box">
+      <div id="prompt" class="prompt-text fade-in">
+        What is something small you're proud of today?
+      </div>
+    </div>
+
+    <div class="feel-label">Today I feel…</div>
+
+    <textarea id="entry"></textarea>
+
+    <div class="mood-row">
+      <div class="mood">aligned</div>
+      <div class="mood">grateful</div>
+      <div class="mood">reflective</div>
+      <div class="mood">low energy</div>
+      <div class="mood">overwhelmed</div>
+      <div class="mood">calm</div>
+      <div class="mood">motivated</div>
+    </div>
+  </div>
+
+  <div>
+
+    <div class="btn-row">
+      <div class="btn" onclick="saveEntry()">Save entry</div>
+      <div class="btn secondary" onclick="clearEntry()">Clear</div>
+    </div>
+
+    <div class="archive-container">
+      <div class="archive-title" onclick="toggleArchive()">▸ Archives</div>
+      <div id="archiveList" class="archive-list"></div>
+    </div>
+
+    <div class="footer-note">✓ Auto-saves to this browser.</div>
+    <div id="quote" class="footer-quote"></div>
+  </div>
+
+</div>
+
+<script>
+/* FULL PROMPT LIST */
+const prompts = [
+  "What is something small you're proud of today?",
+  "Where can you be gentler with yourself?",
+  "What boundary would support you this week?",
+  "What made you smile today?",
+  "What is one thing you want to release right now?",
+  "What is a reminder your future self would give you?",
+  "What fear can you let go of today?",
+  "How can you show up for yourself in a softer way?",
+  "What is something you're grateful for in this moment?",
+  "What inspired you recently?",
+  "What made you feel grounded today?",
+  "What is one thing you want to thank yourself for?",
+  "What did you learn about yourself recently?",
+  "What can you simplify in your life right now?",
+  "What emotion is taking up the most space today?",
+  "What is something you wish someone would tell you?",
+  "What would bring you peace today?",
+  "What are you craving more of in your life?",
+  "What do you want tomorrow to feel like?",
+  "What is a truth you’re learning to accept?",
+  "What would the kindest version of you choose?",
+  "What do you need to forgive yourself for?",
+  "What are you proud of surviving?",
+  "What would make today feel fulfilling?",
+  "What is something you're looking forward to?",
+  "How can you support your mental health this week?",
+  "What is one thing you want to stop apologizing for?",
+  "What’s something you want to create space for?",
+  "What is taking up too much of your energy?",
+  "What did your inner child need to hear today?",
+  "What feels aligned for you right now?",
+  "What part of you needs attention and care?",
+  "What can you release to feel lighter?",
+  "What’s one way you can honor yourself today?",
+  "What is a tiny joy you want to embrace?",
+  "What can you celebrate about yourself?",
+  "What is something you want to change gently?",
+  "What made you feel safe recently?",
+  "What belief are you outgrowing?",
+  "What are you learning to trust?"
+];
+
+/* FADE SHUFFLE */
+function shufflePrompt() {
+  const el = document.getElementById("prompt");
+  el.classList.remove("fade-in");
+  el.classList.add("fade-out");
+
+  setTimeout(() => {
+    el.innerText = prompts[Math.floor(Math.random() * prompts.length)];
+    el.classList.remove("fade-out");
+    el.classList.add("fade-in");
+  }, 250);
+}
+
+/* ENTRY SAVE */
+const entryBox = document.getElementById("entry");
+entryBox.value = localStorage.getItem("journalEntry") || "";
+
+function saveEntry() {
+  localStorage.setItem("journalEntry", entryBox.value);
+}
+
+/* ARCHIVES */
+function archiveEntry() {
+  const entry = entryBox.value.trim();
+  if (!entry) return;
+
+  const archives = JSON.parse(localStorage.getItem("journalArchives") || "[]");
+
+  const timestamp = new Date().toLocaleString([], {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit"
+  });
+
+  archives.unshift({ date: timestamp, text: entry });
+  localStorage.setItem("journalArchives", JSON.stringify(archives));
+}
+
+function clearEntry() {
+  archiveEntry();
+  entryBox.value = "";
+  localStorage.removeItem("journalEntry");
+  loadArchives();
+}
+
+/* MOODS */
+document.querySelectorAll(".mood").forEach(m => {
+  m.addEventListener("click", () => {
+    document.querySelectorAll(".mood").forEach(x => x.classList.remove("active"));
+    m.classList.add("active");
+    localStorage.setItem("journalMood", m.innerText);
+  });
+});
+
+const savedMood = localStorage.getItem("journalMood");
+if (savedMood) {
+  document.querySelectorAll(".mood").forEach(m => {
+    if (m.innerText === savedMood) m.classList.add("active");
+  });
+}
+
+/* FULL QUOTES LIST */
+const quotes = [
+  "Your pace is valid, even when it feels slow.",
+  "Small steps still move you forward.",
+  "Be gentle with the parts of you that are tired.",
+  "You deserve the space you’re learning to give yourself.",
+  "Every moment you pause is a moment you heal.",
+  "It’s okay to grow quietly.",
+  "Softness is not weakness.",
+  "You are allowed to begin again.",
+  "Rest is a productive act.",
+  "Your worth is not measured by your output.",
+  "You don’t need to have everything figured out today.",
+  "Honor the season you are in.",
+  "The way you speak to yourself matters.",
+  "Let yourself take up space.",
+  "Peace begins in the pause.",
+  "You are allowed to rest without earning it.",
+  "Healing is not linear, but it is happening.",
+  "Your becoming is beautiful.",
+  "Slow down until you feel yourself again.",
+  "Your future self is already proud of you.",
+  "You are not behind. You are on your path.",
+  "Soft mornings lead to gentle days.",
+  "Let today be lighter than yesterday.",
+  "Your energy is sacred; protect it.",
+  "Clarity comes when you stop rushing.",
+  "You don’t have to be strong all the time.",
+  "You’re doing better than you think.",
+  "The tiniest shifts can change everything.",
+  "Give yourself permission to exhale.",
+  "Allow things to unfold for you."
+];
+
+document.getElementById("quote").innerText =
+  quotes[Math.floor(Math.random() * quotes.length)];
+
+/* ARCHIVES VIEW */
+function loadArchives() {
+  const list = document.getElementById("archiveList");
+  const archives = JSON.parse(localStorage.getItem("journalArchives") || "[]");
+
+  list.innerHTML = archives.length
+    ? archives
+        .map(
+          a => `
+      <div style="margin-bottom:12px; padding-bottom:8px; border-bottom:1px solid #e8dcd7;">
+        <div style="font-weight:600; opacity:0.65;">${a.date}</div>
+        <div style="margin-top:4px;">${a.text}</div>
+      </div>
+    `
+        )
+        .join("")
+    : "<div style='opacity:0.6;'>No archived entries yet.</div>";
+}
+
+function toggleArchive() {
+  const list = document.getElementById("archiveList");
+  list.style.display = list.style.display === "none" ? "block" : "none";
+}
+
+loadArchives();
+</script>
+
+</body>
+</html>
